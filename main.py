@@ -70,14 +70,18 @@ def def_types():
 	P = t_pumpkin
 	S = t_sunflower
 	return [
-		P, P, P, P, P, P, G, T,
-		P, P, P, P, P, P, G, T,
-		P, P, P, P, P, P, G, T,
-		P, P, P, P, P, P, T, T,
-		P, P, P, P, P, P, T, T,
-		P, P, P, P, P, P, T, T,
-		C, C, C, C, S, S, S, S,
-		S, S, S, S, S, S, S, S,
+		P, P, P, P, P, P, T, T, T, T, T, T,
+		P, P, P, P, P, P, T, T, T, T, T, T,
+		P, P, P, P, P, P, T, T, T, T, T, T,
+		P, P, P, P, P, P, T, T, T, T, T, T,
+		P, P, P, P, P, P, G, G, G, G, G, G,
+		P, P, P, P, P, P, G, G, G, G, G, G,
+		T, T, T, T, T, T, T, T, T, T, T, T,
+		T, T, T, T, T, T, T, T, T, T, T, T,
+		G, G, G, G, G, G, G, G, G, G, G, G,
+		C, C, C, C, C, C, C, C, C, C, S, S,
+		C, C, C, C, C, C, C, C, C, C, S, S,
+		C, C, C, C, C, C, S, S, S, S, S, S,
 	]
 types = def_types()
 
