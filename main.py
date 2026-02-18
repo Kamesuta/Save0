@@ -61,6 +61,43 @@ def t_sunflower():
 	plant(Entities.Sunflower)
 	sunflower_max = max(sunflower_max, (measure() or 0))
 
+# サボテン
+cactus_sorted = True
+cactus_sorted_prev = False
+def t_cactus():
+	global cactus_sorted
+	global cactus_sorted_prev
+
+	if can_harvest() and cactus_sorted_prev:
+		harvest()
+
+	till_to_farm()
+	plant(Entities.Cactus)
+
+	# 隣のサボテンと比較。
+	# ソート済みと判定できるならTrueを返し、全マスがTrueなら収穫可能。
+	def check_and_sort(direction):
+		# 現在地と隣のサボテンの高さを取得
+		m_this = measure()
+		m_that = measure(direction)
+		if m_this == None or m_that == None:
+			return True
+		
+		# 隣のサボテンの方が低い場合は入れ替える
+		if m_that < m_this:
+			# 入れ替えできた=まだソートの余地があるのでFalseを返す
+			if swap(direction):
+				# Swapできない=サボテン以外なので無視
+				return False
+
+		return True
+	
+	# 北と東とソート
+	if not check_and_sort(North):
+		cactus_sorted = False
+	if not check_and_sort(East):
+		cactus_sorted = False
+
 
 # 種類と割合の定義
 def def_types():
@@ -69,13 +106,14 @@ def def_types():
 	C = t_carrot
 	P = t_pumpkin
 	S = t_sunflower
+	A = t_cactus
 	return [
-		P, P, P, P, P, P, T, T, T, T, T, T,
-		P, P, P, P, P, P, T, T, T, T, T, T,
-		P, P, P, P, P, P, T, T, T, T, T, T,
-		P, P, P, P, P, P, T, T, T, T, T, T,
-		P, P, P, P, P, P, G, G, G, G, G, G,
-		P, P, P, P, P, P, G, G, G, G, G, G,
+		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, A, A, A, A, A, A,
 		T, T, T, T, T, T, T, T, T, T, T, T,
 		T, T, T, T, T, T, T, T, T, T, T, T,
 		G, G, G, G, G, G, G, G, G, G, G, G,
@@ -97,6 +135,10 @@ while True:
 	# sun_maxの更新
 	sunflower_max_prev = sunflower_max
 	sunflower_max = 0
+	
+	# cactus_sortedの更新
+	cactus_sorted_prev = cactus_sorted
+	cactus_sorted = True
 
 	# 周回
 	for y in range(size):
