@@ -4,38 +4,22 @@ def create_maze():
 	substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
 	use_item(Items.Weird_Substance, substance)
 
-# 迷路の中を再帰関数で探索していく（訪問済み座標を記録してループを防ぐ）
-opposite = {North: South, South: North, East: West, West: East}
+# 右手の法則で迷路を探索
+right_of   = {North: East, East: South, South: West, West: North}
+left_of    = {North: West, West: South, South: East, East: North}
+opposite   = {North: South, South: North, East: West, West: East}
 
-def explore(visited, came_from=None):
-	# ゴールか確認
-	if get_entity_type() == Entities.Treasure:
-		return True
-
-	for d in [North, East, South, West]:
-		if d == came_from:
-			continue
-		if can_move(d):
-			move(d)
-			pos = get_pos_x(), get_pos_y()
-			if pos not in visited:
-				visited.add(pos)
-				if explore(visited, opposite[d]):
-					return True
-			move(opposite[d])
-
-	return False
+def explore():
+	facing = North
+	while get_entity_type() != Entities.Treasure:
+		# 右を優先、次に前、次に左、最後に後
+		for d in [right_of[facing], facing, left_of[facing], opposite[facing]]:
+			if can_move(d):
+				move(d)
+				facing = d
+				break
 
 while True:
-	# クリア
-	#clear()
-
-	# 迷路の生成
 	create_maze()
-
-	# 迷路の探索（開始地点を訪問済みにしてから探索）
-	visited = {(get_pos_x(), get_pos_y())}
-	explore(visited)
-
-	# ゴールに着いたら収穫
+	explore()
 	harvest()
