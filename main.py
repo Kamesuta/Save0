@@ -108,12 +108,12 @@ def def_types():
 	S = t_sunflower
 	A = t_cactus
 	return [
-		P, P, P, P, P, P, A, A, A, A, A, A,
-		P, P, P, P, P, P, A, A, A, A, A, A,
-		P, P, P, P, P, P, A, A, A, A, A, A,
-		P, P, P, P, P, P, A, A, A, A, A, A,
-		P, P, P, P, P, P, A, A, A, A, A, A,
-		P, P, P, P, P, P, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A,
+		P, P, P, P, P, P, S, S, S, S, S, S,
 		T, T, T, T, T, T, T, T, T, T, T, T,
 		T, T, T, T, T, T, T, T, T, T, T, T,
 		G, G, G, G, G, G, G, G, G, G, G, G,
