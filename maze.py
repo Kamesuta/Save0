@@ -31,18 +31,13 @@ def explore(visited, came_from=None):
 		# 収穫
 		harvest()
 
-		# 全ドローンの終了を待つ
-		while num_drones() > 1:
-			#do_a_flip()
-			pass
-
 		# 位置リセット
 		clear()
 
 		# 探索再開
 		def wait_and_explore():
 			# 迷路が生成されるのを待つ
-			while get_entity_type() != Entities.Hedge:
+			while get_entity_type() != Entities.Hedge and get_entity_type() != Entities.Treasure:
 				pass
 			return fork_explore(set(), None, False)
 
