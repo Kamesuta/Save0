@@ -50,6 +50,11 @@ def till_to_farm():
 	if get_ground_type() != Grounds.Soil:
 		till()
 
+# 地面を草地にする
+def till_to_grass():
+	if get_ground_type() != Grounds.Grassland:
+		till()
+
 # 水やり
 def water_to_farm():
 	if get_water() < 0.5:

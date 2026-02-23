@@ -32,33 +32,49 @@ def prov_pumpkin():
 
 # 混作
 def prov_companion(type):
-    center_x = get_pos_x() + provision_size // 2
-    center_y = get_pos_y() + provision_size // 2
+    center_radius = 1
+    pos_x = get_pos_x()
+    pos_y = get_pos_y()
+    area_x = range(pos_x, pos_x + provision_size + 1)
+    area_y = range(pos_y, pos_y + provision_size + 1)
+    center_x = pos_x + provision_size // 2
+    center_y = pos_y + provision_size // 2
     while True:
-        # かぼちゃの中心に移動
-        utils.move_to(center_x, center_y)
-        # 肥料
-        if get_entity_type() == type:
-            while not can_harvest():
-                use_item(Items.Fertilizer)
-        # 収穫
-        harvest()
-        # 草以外
-        if type != Entities.Grass:
-            # 耕す
-            utils.till_to_farm()
-            # 水やり
-            utils.water_to_farm()
-            # 植える
-            plant(type)
-        # 混作対象の座標を取得
-        target_type, (target_x, target_y) = get_companion()
-        # 移動
-        utils.move_to(target_x, target_y)
-        # 植える
-        harvest()
-        utils.till_to_farm()
-        plant(target_type)
+        for y in range(center_y - center_radius, center_y + center_radius + 1):
+            for x in range(center_x - center_radius, center_x + center_radius + 1):
+                # かぼちゃの中心に移動
+                utils.move_to(x, y)
+                # 肥料
+                if get_entity_type() == type:
+                    if not can_harvest():
+                        continue
+                    # while not can_harvest():
+                    #     #use_item(Items.Fertilizer)
+                    #     do_a_flip()
+                # 収穫
+                harvest()
+                # 草以外
+                if type == Entities.Grass:
+                    # 草地にする
+                    utils.till_to_grass()
+                else:
+                    # 耕す
+                    utils.till_to_farm()
+                    # 水やり
+                    utils.water_to_farm()
+                    # 植える
+                    plant(type)
+                # 混作対象の座標を取得
+                companion = get_companion()
+                if companion != None:
+                    target_type, (target_x, target_y) = companion
+                    if target_x in area_x and target_y in area_y:
+                        # 移動
+                        utils.move_to(target_x, target_y)
+                        # 植える
+                        harvest()
+                        utils.till_to_farm()
+                        plant(target_type)
 
 # ひまわりを植える
 def prov_sunflower():
@@ -78,7 +94,12 @@ def get_define():
         return prov_companion(Entities.Bush)
     def companion_tree():
         return prov_companion(Entities.Tree)
-    return [prov_pumpkin, companion_grass, companion_carrot, companion_bush, companion_tree]
+    return [
+        prov_pumpkin, prov_pumpkin, prov_pumpkin,
+        companion_grass, companion_grass, companion_grass,
+        companion_carrot, companion_carrot, companion_carrot,
+        companion_bush, companion_bush, companion_tree, companion_tree
+    ]
 
 # プロビジョニング
 def provision():
@@ -108,4 +129,4 @@ def provision():
 clear()
 provision()
 #prov_pumpkin()
-#prov_companion(0, 0, Entities.Carrot)
+#prov_companion(Entities.Carrot)
