@@ -27,7 +27,8 @@ def check_and_sort(direction):
 	return True
 
 def sort_y(x):
-	for i in range(size):
+	# サイズ回＋αソート掛ける
+	for i in range(size * 1.3):
 		# 1列ソート
 		for y in range(size):
 			# ソート
@@ -62,10 +63,14 @@ def init():
 		else:
 			# ドローンがスポーンできなかった場合は自分で処理
 			init_drone()
-			# 収穫
-			harvest()
 
 #set_execution_speed(1)
 while True:
+	# 初期化
 	clear()
+	# 植える＆ソート
 	init()
+	# 収穫
+	harvest()
+	# flip
+	do_a_flip()
