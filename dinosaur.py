@@ -35,6 +35,7 @@ while True:
 		# 詰んだら帽子を被り直して外側ループへ戻る
 		if stuck:
 			change_hat(Hats.Dinosaur_Hat)
+			stuck = False
 			break
 
 	if not stuck:
