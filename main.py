@@ -108,18 +108,22 @@ def def_types():
 	S = t_sunflower
 	A = t_cactus
 	return [
-		P, P, P, P, P, P, S, A, A, A, A, A,
-		P, P, P, P, P, P, S, A, A, A, A, A,
-		P, P, P, P, P, P, S, A, A, A, A, A,
-		P, P, P, P, P, P, S, A, A, A, A, A,
-		P, P, P, P, P, P, S, A, A, A, A, A,
-		P, P, P, P, P, P, S, S, S, S, S, S,
-		T, T, T, T, T, T, T, T, T, T, T, T,
-		T, T, T, T, T, T, T, T, T, T, T, T,
-		G, G, G, G, G, G, G, G, G, G, G, G,
-		C, C, C, C, C, C, C, C, C, C, S, S,
-		C, C, C, C, C, C, C, C, C, C, S, S,
-		C, C, C, C, C, C, S, S, S, S, S, S,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		P, P, P, P, P, P, S, A, A, A, A, A, A, A, A, A,
+		S, S, S, S, S, S, S, S, S, S, S, S, S, S, S, S,
+		T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T,
+		T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T,
+		T, T, T, T, T, T, T, T, G, G, G, G, G, G, G, G,
+		G, G, G, G, G, G, G, G, G, G, G, G, G, G, G, G,
+		C, C, C, C, C, C, C, C, C, C, C, C, S, S, S, S,
+		C, C, C, C, C, C, C, C, C, C, C, C, S, S, S, S,
 	]
 types = def_types()
 
