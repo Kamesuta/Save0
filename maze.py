@@ -23,14 +23,14 @@ def fork_explore(visited, came_from, is_fork=True):
 
 # 迷路を探索する関数（再帰的に呼び出される）
 # visited: 分岐点で訪問済みの座標の集合
-# came_from: 直前に移動してきた方向（ドローンが
+# came_from: 直前に移動してきた方向
 # return Trueのときは関数を再帰的に抜ける
 def explore(visited, came_from=None):
 	# ゴールか確認
 	if get_entity_type() == Entities.Treasure:
 		# 収穫
 		harvest()
-		
+
 		# 全ドローンの終了を待つ
 		while num_drones() > 1:
 			#do_a_flip()
@@ -54,7 +54,9 @@ def explore(visited, came_from=None):
 
 	# 分岐点（移動可能な方向が2つ以上）の場合のみvisitedに追加
 	if len(possible_dirs) >= 2:
-		if pos not in visited:
+		if pos in visited:
+			return False
+		else:
 			visited.add(pos)
 
 	# 各方向を探索
@@ -76,8 +78,9 @@ def explore(visited, came_from=None):
 		if get_entity_type() != Entities.Hedge:
 			return True
 
-		# 元の位置に戻る
-		move(opposite[d])
+		# 最後の方向でない場合のみ元の位置に戻る
+		if not is_last:
+			move(opposite[d])
 
 	return False
 
