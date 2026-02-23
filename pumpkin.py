@@ -7,16 +7,17 @@ provision_size = 6
 # かぼちゃ植える
 def prov_pumpkin():
     while True:
-        # 1周目: 耕す and 植える
+        # 1, 2周目: 耕す and 植える
         def do_pumpkin_first():
             # 耕す
             utils.till_to_farm()
 
             # かぼちゃを植える
             plant(Entities.Pumpkin)
-        utils.move_loop(provision_size, provision_size, do_pumpkin_first)
+        for _ in range(2):
+            utils.move_loop(provision_size, provision_size, do_pumpkin_first)
 
-        # 2周目: 枯れなくなるまで肥料をまく
+        # 3周目: 枯れなくなるまで肥料をまく
         def do_pumpkin_second():
             # 水やり
             utils.water_to_farm()
