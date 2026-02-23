@@ -7,35 +7,85 @@ def create_maze():
 # 迷路の中を再帰関数で探索していく（訪問済み座標を記録してループを防ぐ）
 opposite = {North: South, South: North, East: West, West: East}
 
+def fork_explore(visited, came_from, is_fork=True):
+	# ドローン用のローカル関数（クロージャでvisitedとcame_fromを取り込む）
+	def explore_branch():
+		return explore(visited, came_from)
+
+	# forkする
+	if is_fork:
+		drone = spawn_drone(explore_branch)
+		if drone != None:
+			return False
+
+	# ドローンがスポーンできなかった場合は自分で探索
+	return explore_branch()
+
+# 迷路を探索する関数（再帰的に呼び出される）
+# visited: 分岐点で訪問済みの座標の集合
+# came_from: 直前に移動してきた方向（ドローンが
+# return Trueのときは関数を再帰的に抜ける
 def explore(visited, came_from=None):
 	# ゴールか確認
 	if get_entity_type() == Entities.Treasure:
+		# 収穫
+		harvest()
+		
+		# 全ドローンの終了を待つ
+		while num_drones() > 1:
+			#do_a_flip()
+			pass
+
+		# 迷路をリセット
+		create_maze()
+
+		# 探索再開
+		fork_explore(set(), None, False)
 		return True
 
+	# 現在位置の情報
+	pos = get_pos_x(), get_pos_y()
+
+	# 移動可能な方向をリストアップ
+	possible_dirs = []
 	for d in [North, East, South, West]:
-		if d == came_from:
-			continue
-		if can_move(d):
-			move(d)
-			pos = get_pos_x(), get_pos_y()
-			if pos not in visited:
-				visited.add(pos)
-				if explore(visited, opposite[d]):
-					return True
-			move(opposite[d])
+		if d != came_from and can_move(d):
+			possible_dirs.append(d)
+
+	# 分岐点（移動可能な方向が2つ以上）の場合のみvisitedに追加
+	if len(possible_dirs) >= 2:
+		if pos not in visited:
+			visited.add(pos)
+
+	# 各方向を探索
+	for i in range(len(possible_dirs)):
+		# 迷路でなければ終了
+		if get_entity_type() != Entities.Hedge:
+			return True
+
+		# 移動
+		d = possible_dirs[i]
+		move(d)
+
+		# 最後の方向以外で、ドローンのスポーンを試みる
+		is_last = i == len(possible_dirs) - 1
+		if fork_explore(visited, opposite[d], not is_last):
+			return True
+
+		# 迷路でなければ終了
+		if get_entity_type() != Entities.Hedge:
+			return True
+
+		# 元の位置に戻る
+		move(opposite[d])
 
 	return False
 
-while True:
-	# クリア
-	#clear()
+# クリア
+clear()
 
-	# 迷路の生成
-	create_maze()
+# 迷路の生成
+create_maze()
 
-	# 迷路の探索（開始地点を訪問済みにしてから探索）
-	visited = {(get_pos_x(), get_pos_y())}
-	explore(visited)
-
-	# ゴールに着いたら収穫
-	harvest()
+# 迷路の探索
+fork_explore(set(), None, False)
