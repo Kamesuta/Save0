@@ -1,4 +1,4 @@
-set_world_size(12)
+set_world_size(6)
 change_hat(Hats.Dinosaur_Hat)
 # set_execution_speed(0.5)
 # clear()
