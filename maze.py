@@ -36,7 +36,25 @@ def explore(visited, came_from=None):
 			#do_a_flip()
 			pass
 
-		# 迷路をリセット
+		# 位置リセット
+		clear()
+
+		# 探索再開
+		def wait_and_explore():
+			# 迷路が生成されるのを待つ
+			while get_entity_type() != Entities.Hedge:
+				pass
+			return fork_explore(set(), None, False)
+
+		# 4方向から探索
+		spawn_drone(wait_and_explore)
+		move(South)
+		spawn_drone(wait_and_explore)
+		move(West)
+		spawn_drone(wait_and_explore)
+		move(North)
+
+		# 迷路を生成
 		create_maze()
 
 		# 探索再開
