@@ -1,109 +1,121 @@
 clear()
 change_hat(Hats.Dinosaur_Hat)
 
+# デバッグ用カウンター
+step_count = 0
+
 # スネークの尻尾の座標を管理する配列
 tail = []
 # 尻尾の最大長（りんごを食べると増える）
 tail_length = 1
 
-# ヒューリスティック関数（マンハッタン距離）
-def heuristic(x1, y1, x2, y2):
-	return abs(x1 - x2) + abs(y1 - y2)
+# 安全に移動できるかチェック
+def is_safe(x, y):
+	return (x, y) not in tail
 
-# A*アルゴリズムによる経路探索
-def astar(start_x, start_y, goal_x, goal_y):
-	# 優先度付きキュー（手動実装）
-	# 各要素: (f_score, g_score, x, y, path)
-	open_set = [(heuristic(start_x, start_y, goal_x, goal_y), 0, start_x, start_y, [])]
-	closed_set = {}
+# 次の移動方向を決定（貪欲法 + 尻尾回避 + 安全性評価）
+def get_next_move(target_x, target_y):
+	x = get_pos_x()
+	y = get_pos_y()
 
-	while open_set:
-		# f_scoreが最小の要素を取得
-		min_idx = 0
-		for i in range(1, len(open_set)):
-			if open_set[i][0] < open_set[min_idx][0]:
-				min_idx = i
+	# 目標までの距離
+	dist_to_goal = abs(x - target_x) + abs(y - target_y)
 
-		f_score, g_score, x, y, path = open_set.pop(min_idx)
+	quick_print("Step:", step_count, "Pos:", x, y, "Target:", target_x, target_y, "Dist:", dist_to_goal, "TailLen:", tail_length)
 
-		# ゴールに到達
-		if x == goal_x and y == goal_y:
-			return path
+	# 4方向の候補を評価
+	candidates = []
+	directions = [
+		(North, 0, 1),
+		(South, 0, -1),
+		(East, 1, 0),
+		(West, -1, 0)
+	]
 
-		# すでに訪問済み
-		pos_key = (x, y)
-		if pos_key in closed_set:
+	for direction, dx, dy in directions:
+		new_x = x + dx
+		new_y = y + dy
+
+		# 移動できない、または尻尾がある場合はスキップ
+		if not can_move(direction):
 			continue
-		closed_set[pos_key] = True
+		if not is_safe(new_x, new_y):
+			continue
 
-		# 4方向を探索
-		directions = [
-			(North, 0, 1),
-			(South, 0, -1),
-			(East, 1, 0),
-			(West, -1, 0)
-		]
+		# 目標までの距離
+		new_dist = abs(new_x - target_x) + abs(new_y - target_y)
 
-		for direction, dx, dy in directions:
-			new_x = x + dx
-			new_y = y + dy
-			new_pos = (new_x, new_y)
+		# その先の安全性を評価（次のステップでどれだけ移動できるか）
+		next_safe_moves = 0
+		next_dirs = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+		for next_dx, next_dy in next_dirs:
+			check_x = new_x + next_dx
+			check_y = new_y + next_dy
+			# 尻尾は移動するので、現在の尻尾の先頭は次に安全になる
+			future_tail = []
+			for i in range(len(tail)):
+				if i > 0:
+					future_tail.append(tail[i])
+			future_tail.append((x, y))
+			if (check_x, check_y) not in future_tail:
+				next_safe_moves += 1
 
-			# 尻尾との衝突チェック
-			if new_pos in tail:
-				continue
+		# 評価値: 距離 - 安全性ボーナス
+		score = new_dist - (next_safe_moves * 0.5)
 
-			# 移動可能かチェック（現在位置から実際に移動できるか）
-			# ※この時点では仮想的な探索なので、実際の移動は後で行う
+		candidates.append((score, new_dist, next_safe_moves, direction))
 
-			# すでに訪問済み
-			if new_pos in closed_set:
-				continue
+	if len(candidates) == 0:
+		quick_print("  No safe moves!")
+		return None
 
-			# 新しいパスのコスト計算
-			new_g_score = g_score + 1
-			new_h_score = heuristic(new_x, new_y, goal_x, goal_y)
-			new_f_score = new_g_score + new_h_score
-			new_path = path + [direction]
+	# 最良の候補を選択（最小スコアを探す）
+	best_score = 9999
+	best_dist = 9999
+	best_safety = 0
+	best_move = None
 
-			# open_setに追加
-			open_set.append((new_f_score, new_g_score, new_x, new_y, new_path))
+	for score, dist, safety, direction in candidates:
+		if score < best_score:
+			best_score = score
+			best_dist = dist
+			best_safety = safety
+			best_move = direction
 
-	# 経路が見つからない場合
-	return None
+	quick_print("  Best move:", best_move, "Dist:", best_dist, "Safety:", best_safety, "Score:", best_score)
+
+	return best_move
 
 next_x, next_y = measure()
 
 while True:
-	# 現在位置を取得
-	current_x = get_pos_x()
-	current_y = get_pos_y()
+	# 次の移動方向を取得
+	direction = get_next_move(next_x, next_y)
 
-	# A*で経路を探索
-	path = astar(current_x, current_y, next_x, next_y)
+	if direction != None:
+		# 尻尾に現在位置を追加
+		tail.append((get_pos_x(), get_pos_y()))
 
-	if path:
-		# 経路に沿って移動
-		for direction in path:
-			# 尻尾に現在位置を追加
-			tail.append((get_pos_x(), get_pos_y()))
+		# 移動
+		move(direction)
+		step_count += 1
 
-			# 移動
-			move(direction)
+		# 尻尾の長さを管理
+		if len(tail) > tail_length:
+			tail.pop(0)
 
-			# 尻尾の長さを管理（tail_lengthを超えた分を削除）
-			if len(tail) > tail_length:
-				tail.pop(0)
-
-		# りんごを食べたら次の目的地を測る
-		next_x, next_y = measure()
-
-		# りんごを食べたら尻尾が1マス伸びる
-		tail_length += 1
+		# 目標に到達したか確認
+		if get_pos_x() == next_x and get_pos_y() == next_y:
+			quick_print("=== Apple eaten! New tail length:", tail_length + 1, "===")
+			# りんごを食べたら次の目的地を測る
+			next_x, next_y = measure()
+			tail_length += 1
 	else:
-		# 経路が見つからない場合はリセット
+		quick_print("!!! STUCK - Resetting !!!")
+		# 移動できない場合はリセット
 		change_hat(Hats.Dinosaur_Hat)
-		tail.clear()
+		tail = []
 		tail_length = 1
+		step_count = 0
 		next_x, next_y = measure()
 
