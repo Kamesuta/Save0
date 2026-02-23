@@ -7,6 +7,36 @@ def create_maze():
 # 迷路の中を再帰関数で探索していく（訪問済み座標を記録してループを防ぐ）
 opposite = {North: South, South: North, East: West, West: East}
 
+# 迷路の初期化と探索開始
+def init():
+	# 収穫
+	harvest()
+
+	# 位置リセット
+	clear()
+
+	# 探索再開
+	def wait_and_explore():
+		# 迷路が生成されるのを待つ
+		while get_entity_type() != Entities.Hedge and get_entity_type() != Entities.Treasure:
+			pass
+		return fork_explore(set(), None, False)
+
+	# 4方向から探索
+	spawn_drone(wait_and_explore)
+	move(South)
+	spawn_drone(wait_and_explore)
+	move(West)
+	spawn_drone(wait_and_explore)
+	move(North)
+
+	# 迷路を生成
+	create_maze()
+
+	# 探索再開
+	fork_explore(set(), None, False)
+
+# ドローンをスポーンして探索させる関数
 def fork_explore(visited, came_from, is_fork=True):
 	# ドローン用のローカル関数（クロージャでvisitedとcame_fromを取り込む）
 	def explore_branch():
@@ -28,32 +58,7 @@ def fork_explore(visited, came_from, is_fork=True):
 def explore(visited, came_from=None):
 	# ゴールか確認
 	if get_entity_type() == Entities.Treasure:
-		# 収穫
-		harvest()
-
-		# 位置リセット
-		clear()
-
-		# 探索再開
-		def wait_and_explore():
-			# 迷路が生成されるのを待つ
-			while get_entity_type() != Entities.Hedge and get_entity_type() != Entities.Treasure:
-				pass
-			return fork_explore(set(), None, False)
-
-		# 4方向から探索
-		spawn_drone(wait_and_explore)
-		move(South)
-		spawn_drone(wait_and_explore)
-		move(West)
-		spawn_drone(wait_and_explore)
-		move(North)
-
-		# 迷路を生成
-		create_maze()
-
-		# 探索再開
-		fork_explore(set(), None, False)
+		init()
 		return True
 
 	# 現在位置の情報
@@ -97,11 +102,5 @@ def explore(visited, came_from=None):
 
 	return False
 
-# クリア
-clear()
-
-# 迷路の生成
-create_maze()
-
-# 迷路の探索
-fork_explore(set(), None, False)
+# 初期化
+init()
