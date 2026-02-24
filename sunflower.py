@@ -1,8 +1,5 @@
 import utils
 
-size = 10
-width = 20
-
 # 1ひまわりを植える関数
 def plant_sunflower(for_harvest=False):
 	# 収穫
@@ -24,17 +21,16 @@ def plant_sunflower(for_harvest=False):
 		use_item(Items.Weird_Substance)
 
 # ひまわり一連の処理
-def sunflower(use_fertilizer=False):
+def init_sunflower(size_x, size_y):
 	# size-1個は全部はなびら最小のひまわりを植える
-	for i in range(size - 1):
+	def loop_init():
 		# ひまわりを測定し、7じゃなかったらやり直す
 		while measure() != 7:
 			# ひまわりを植える
 			plant_sunflower()
+	utils.move_loop(size_x, size_y, loop_init)
 
-		# 移動
-		move(East)
-
+def sunflower(size_x, size_y, use_fertilizer=False):
 	# 大きい順に採取
 	pos_x = get_pos_x()
 	pos_y = get_pos_y()
@@ -45,22 +41,24 @@ def sunflower(use_fertilizer=False):
 		else:
 			flowers = []
 			# 植えて記憶しておく
-			for x in range(pos_x, pos_x + width):
+			def loop_init(x, y):
 				# 移動
-				utils.move_to(x, pos_y)
+				utils.move_to(pos_x + x, pos_y + y)
 				# 水やり
 				utils.water_to_farm()
 				# ひまわりを植える
 				plant_sunflower()
 				# 測定結果を追加
 				m = measure()
-				flowers.append((m, x))
+				flowers.append((m, x, y))
+			utils.pos_loop(size_x, size_y, loop_init)
+
 			# 測定結果が大きい順に処理
 			for power in range(15, 6, -1):
-				for flower, x in flowers:
+				for flower, x, y in flowers:
 					if flower == power:
 						# 移動
-						utils.move_to(x, pos_y)
+						utils.move_to(pos_x + x, pos_y + y)
 						# 育つまで待つ
 						while not can_harvest():
 							pass
@@ -69,10 +67,13 @@ def sunflower(use_fertilizer=False):
 
 # メイン
 if __name__ == "__main__":
-	set_world_size(size + width)
+	#set_world_size(size + width)
 	#set_execution_speed(0.5)
 	clear()
 
 	change_hat(Hats.Sunflower_Hat)
 
-	sunflower()
+	init_sunflower(2, 6)
+	move(East)
+	move(East)
+	sunflower(5, 5)

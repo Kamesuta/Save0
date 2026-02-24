@@ -24,6 +24,17 @@ def move_loop(size_x, size_y, func):
 	for x in range(size_x - 1):
 		move(West)
 
+# ジグザグに移動する関数
+def pos_loop(size_x, size_y, func):
+	# 上右下右上右下右...
+	for x in range(size_x):
+		# 縦に移動しながらfuncを実行
+		for y in range(size_y):
+			if x % 2 == 0:
+				func(x, y)
+			else:
+				func(x, size_y - y - 1)
+
 # 特定の座標に移動する関数
 def move_to(x, y):
 	current_x = get_pos_x()

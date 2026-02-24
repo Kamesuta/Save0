@@ -83,11 +83,13 @@ def prov_companion(type):
 
 # ひまわりを植える
 def prov_sunflower():
-	top_y = get_pos_y() + provision_size
-	# 上端に移動
-	utils.move_to(get_pos_x(), top_y)
+	# 左に初期配置
+	sunflower.init_sunflower(2, provision_size)
+	# 移動
+	move(East)
+	move(East)
 	# ひまわり開始
-	sunflower.sunflower()
+	sunflower.sunflower(5, 7)
 
 # 固定
 def get_define():
@@ -100,7 +102,7 @@ def get_define():
 	def companion_tree():
 		return prov_companion(Entities.Tree)
 	return [
-		prov_pumpkin, prov_pumpkin, prov_pumpkin,
+		prov_sunflower, prov_pumpkin, prov_pumpkin, prov_pumpkin,
 		companion_carrot, companion_carrot, companion_carrot,
 		companion_carrot, companion_carrot, companion_carrot,
 		companion_bush, companion_bush, companion_tree, companion_tree, companion_tree, companion_tree, companion_tree
@@ -108,9 +110,6 @@ def get_define():
 
 # プロビジョニング
 def provision():
-	# ひまわり
-	spawn_drone(prov_sunflower)
-
 	# 定義
 	define = get_define()
 	# グリッド
