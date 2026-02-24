@@ -50,8 +50,8 @@ def prov_companion(type):
 					if not can_harvest():
 						continue
 					# while not can_harvest():
-					#     #use_item(Items.Fertilizer)
-					#     do_a_flip()
+					#	 #use_item(Items.Fertilizer)
+					#	 do_a_flip()
 				# 収穫
 				harvest()
 				# 草以外
@@ -63,8 +63,12 @@ def prov_companion(type):
 					utils.till_to_farm()
 					# 水やり
 					utils.water_to_farm()
-					# 植える
-					plant(type)
+					if type == Entities.Tree and (x + y) % 2 == 0:
+						# 木は密集させると育たないことがあるので、少し間隔を空ける
+						plant(Entities.Bush)
+					else:
+						# 植える
+						plant(type)
 				# 混作対象の座標を取得
 				companion = get_companion()
 				if companion != None:
@@ -97,9 +101,9 @@ def get_define():
 		return prov_companion(Entities.Tree)
 	return [
 		prov_pumpkin, prov_pumpkin, prov_pumpkin,
-		companion_grass, companion_grass, companion_grass,
 		companion_carrot, companion_carrot, companion_carrot,
-		companion_bush, companion_bush, companion_tree, companion_tree
+		companion_carrot, companion_carrot, companion_carrot,
+		companion_bush, companion_bush, companion_tree, companion_tree, companion_tree, companion_tree, companion_tree
 	]
 
 # プロビジョニング
