@@ -2,8 +2,6 @@ import utils
 
 # 定数
 size = get_world_size()
-# 3等分して初期化
-levels = [range(0, 4), range(4, 7), range(7, 11)]
 
 # 隣のサボテンと比較。
 # ソート済みと判定できるならTrueを返し、全マスがTrueなら収穫可能。
@@ -26,22 +24,41 @@ def check_and_sort(direction):
 
 	return True
 
-def sort_y(x):
-	# サイズ回＋αソート掛ける
-	for i in range(size * 1.3):
+# 1回ソート
+def sort_once(range_x, range_y, direction, swap_range_x, swap_range_y):
+	sorted = True
+	# 全列ソート
+	for x in range_x:
 		# 1列ソート
-		for y in range(size):
+		for y in range_y:
 			# ソート
-			if y > 0:
-				check_and_sort(South)
-			if y < size - 2:
-				check_and_sort(North)
+			if y - 1 in swap_range_y:
+				sorted = check_and_sort(South) and sorted
+			if y + 1 in swap_range_y:
+				sorted = check_and_sort(North) and sorted
 			# 隣もソート
-			if x > 0:
-				check_and_sort(West)
-			if x < size - 2:
-				check_and_sort(East)
-			move(North)
+			if x - 1 in swap_range_x:
+				sorted = check_and_sort(West) and sorted
+			if x + 1 in swap_range_x:
+				sorted = check_and_sort(East) and sorted
+			move(direction)
+	return sorted
+
+# 縦ソート
+def sort_y(x):
+	# ソート済み状態になるまでソート
+	while not sort_once(range(x, x + 1), range(size), North, range(x, x + 1), range(size)):
+		pass
+
+# 一番右までソート
+def sort_x_to_right(y):
+	sort_once(range(y, size), range(y, y + 1), East, range(size), range(y, y + 1))
+
+# 横ソート
+def sort_x(y):
+	# ソート済み状態になるまでソート
+	while not sort_once(range(size), range(y, y + 1), East, range(size), range(y, y + 1)):
+		pass
 
 def init():
 	# 全ドローンを起動
@@ -54,8 +71,14 @@ def init():
 				utils.till_to_farm()
 				plant(Entities.Cactus)
 				move(North)
-			# ソート
+			# 縦ソート
 			sort_y(x)
+			# 移動
+			utils.move_to(x, x)
+			# 一番右までソート
+			sort_x_to_right(x)
+			# 横ソート
+			sort_x(x)
 
 		# ドローンで処理
 		if spawn_drone(init_drone):
@@ -63,14 +86,16 @@ def init():
 		else:
 			# ドローンがスポーンできなかった場合は自分で処理
 			init_drone()
+			# 全ドローン待機
+			while num_drones() > 1:
+				pass
 
-#set_execution_speed(1)
-while True:
-	# 初期化
-	clear()
+# メイン
+if __name__ == "__main__":
 	# 植える＆ソート
 	init()
 	# 収穫
 	harvest()
 	# flip
-	do_a_flip()
+	while True:
+		do_a_flip()
